@@ -8,7 +8,7 @@
 #include <ctype.h>
 #include "../colors.h"
 
-#define _TKNS stream
+#define _TOKEN stream[count]
 
 int parse_line(struct token *stream, struct code_line code)
 {
@@ -18,28 +18,32 @@ int parse_line(struct token *stream, struct code_line code)
 	size_t count = 0;
 
 	for (int i = 0; i < code.len;) {
-		_TKNS[count].col = i + 1;
-		_TKNS[count].line = code.num;
+		_TOKEN.col = i + 1;
+		_TOKEN.line = code.num;
 
 		if (isdigit(ptr[i])) {
-			_TKNS[count].data = strtod(&ptr[i], &end);
-			_TKNS[count].type = TOK_NUMBER;
+			_TOKEN.data = strtod(&ptr[i], &end);
+			_TOKEN.type = TOK_NUMBER;
 			i += end - &ptr[i];
 		} else if (ptr[i] == '+') {
-			_TKNS[count].data = ptr[i];
-			_TKNS[count].type = TOK_SUM;
+			_TOKEN.data = ptr[i];
+			_TOKEN.type = TOK_SUM;
 			i++;
 		} else if (ptr[i] == '-') {
-			_TKNS[count].data = ptr[i];
-			_TKNS[count].type = TOK_SUB;
+			_TOKEN.data = ptr[i];
+			_TOKEN.type = TOK_SUB;
 			i++;
 		} else if (ptr[i] == '*') {
-			_TKNS[count].data = ptr[i];
-			_TKNS[count].type = TOK_MUL;
+			_TOKEN.data = ptr[i];
+			_TOKEN.type = TOK_MUL;
 			i++;
 		} else if (ptr[i] == '/') {
-			_TKNS[count].data = ptr[i];
-			_TKNS[count].type = TOK_DIV;
+			_TOKEN.data = ptr[i];
+			_TOKEN.type = TOK_DIV;
+			i++;
+		} else if (ptr[i] == ';') {
+			_TOKEN.data = ptr[i];
+			_TOKEN.type = TOK_ENDL;
 			i++;
 		} else if (ptr[i] == ' ' ||
 			   ptr[i] == '\n') { //NOTE: IDK IF THIS GUT
@@ -52,5 +56,11 @@ int parse_line(struct token *stream, struct code_line code)
 		}
 		count++;
 	}
+
+	_TOKEN.data = -1;
+	_TOKEN.type = TOK_EOF;
+	_TOKEN.col = code.len + 1;
+	_TOKEN.line = code.num;
+
 	return 0;
 }

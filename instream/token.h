@@ -20,5 +20,7 @@ enum token_type {
 	TOK_SUB,
 	TOK_NUMBER,
 	TOK_MUL,
-	TOK_DIV
+	TOK_DIV,
+	TOK_ENDL,
+	TOK_EOF
 };
